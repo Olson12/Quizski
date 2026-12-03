@@ -190,6 +190,7 @@ function initSpotifyPlayer() {
     player.addListener('player_state_changed', state => {
         if (state && !state.paused && expectedPlaying) {
             expectedPlaying = false;
+            window.ProgressAnim.start(playDurations[currentRound], timeProgressPercents[currentRound]);
             pauseTimeout = setTimeout(() => player.pause(), playDurations[currentRound] * 1000 + 500);
         }
     });
@@ -198,13 +199,18 @@ function initSpotifyPlayer() {
 
 window.onSpotifyWebPlaybackSDKReady = () => { if (userToken) initSpotifyPlayer(); };
 
+function updateVolumeFill() {
+    volumeSlider.style.setProperty('--vol', volumeSlider.value + '%');
+}
+updateVolumeFill();
+
 volumeSlider.addEventListener('input', () => {
+    updateVolumeFill();
     if (ItunesMode.isActive()) return;
     if (player) player.setVolume(volumeSlider.value / 100);
 });
 
 async function init() {
-    Auth.init();
     ItunesMode.init();
     const code = urlParams.get('code');
     if (code) {
@@ -221,7 +227,6 @@ async function init() {
 
 init();
 
-fetch('/.netlify/functions/user-auth?action=logVisit', { method: 'POST' }).catch(() => {});
 loginBtn.addEventListener('click', authenticate);
 hideLengthToggle.addEventListener('change', () => { if (!ItunesMode.isActive()) updateSecretDisplay(); });
 
@@ -293,6 +298,7 @@ function updateTimeProgress() {
 }
 
 function loadNextSongData() {
+    window.ProgressAnim.stop();
     currentRound = 0;
     timeDisplay.textContent = playDurations[0];
     updateTimeProgress();
@@ -325,7 +331,6 @@ submitGuessBtn.addEventListener('click', () => {
     if (isArtistGuessed && isTitleGuessed) {
         playSuccessSound(); triggerEdgeGlow();
         addToHistory(currentArtist, currentTitle, true, playDurations[currentRound]);
-        Auth.addScore(currentRound);
         setTimeout(() => nextSong(), 2000);
     }
 });
@@ -345,6 +350,7 @@ playBtn.addEventListener('click', () => {
 
     if (!deviceId || !userToken) { localStorage.clear(); location.reload(); return; }
     clearTimeout(pauseTimeout);
+    window.ProgressAnim.stop();
     expectedPlaying = true;
     fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
         method: 'PUT',
@@ -360,6 +366,7 @@ nextRoundBtn.addEventListener('click', () => {
     setTimeout(() => { nextRoundBtn.disabled = false; }, 200);
 
     clearTimeout(pauseTimeout);
+    window.ProgressAnim.stop();
     if (player) player.pause();
 
     if (currentRound < playDurations.length - 1) {

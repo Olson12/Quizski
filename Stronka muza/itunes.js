@@ -1,5 +1,41 @@
 // ─────────────────────────────────────────────────────────
-//  TRYB SKIBIDI BETA – Deezer edition
+//  LIVE PROGRESS BAR ANIMATION (wspólne dla obu trybów)
+// ─────────────────────────────────────────────────────────
+window.ProgressAnim = (() => {
+    let rafId = null;
+    const getEl = () => document.getElementById('timeProgressLive');
+
+    function stop() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        const el = getEl();
+        if (el) el.style.width = '0%';
+    }
+
+    function start(durationSec, targetPct) {
+        stop();
+        const el = getEl();
+        if (!el) return;
+        const durationMs = durationSec * 1000;
+        const startTime = performance.now();
+
+        function tick(now) {
+            const elapsed = now - startTime;
+            const ratio = Math.min(1, elapsed / durationMs);
+            el.style.width = (ratio * targetPct) + '%';
+            if (ratio < 1) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                rafId = null;
+            }
+        }
+        rafId = requestAnimationFrame(tick);
+    }
+
+    return { start, stop };
+})();
+
+// ─────────────────────────────────────────────────────────
+//  TRYB NORMALNY – Deezer edition
 // ─────────────────────────────────────────────────────────
 
 const ItunesMode = (() => {
@@ -121,13 +157,13 @@ const ItunesMode = (() => {
         if (document.getElementById('itunesBadge')) return;
         const badge = document.createElement('div');
         badge.id = 'itunesBadge';
-        badge.textContent = 'Tryb Skibidi Beta';
+        badge.textContent = 'Normalny';
         badge.style.cssText = `
             position:fixed; top:1rem; left:50%; transform:translateX(-50%);
-            font-family:'Space Mono',monospace; font-size:0.6rem;
-            letter-spacing:0.15em; text-transform:uppercase; color:#00aaff;
-            border:1px solid #ff0037a8; padding:0.2rem 0.6rem; border-radius:2px;
-            background:rgba(10,10,15,0.9); z-index:200; pointer-events:none;
+            font-family:'Pixelify Sans',sans-serif; font-size:0.7rem; font-weight:600;
+            letter-spacing:0.12em; text-transform:uppercase; color:#262636;
+            border:1px solid #181822; padding:0.2rem 0.65rem; border-radius:2px;
+            background:rgba(12,12,18,0.6); z-index:200; pointer-events:none;
         `;
         document.body.appendChild(badge);
     }
@@ -433,6 +469,7 @@ const ItunesMode = (() => {
     // ── Audio ─────────────────────────────────────────────
     function stopAudio() {
         clearTimeout(pauseTimer);
+        window.ProgressAnim.stop();
         if (audioEl) {
             audioEl.pause();
             audioEl.currentTime = 0;
@@ -444,16 +481,24 @@ const ItunesMode = (() => {
         stopAudio();
         const track = tracks[currentIndex];
         if (!track?.previewUrl) return;
-        audioEl = new Audio(track.previewUrl);
-        audioEl.volume = volumeSlider.value / 100;
-        audioEl.play().catch(() => {});
-        pauseTimer = setTimeout(() => {
-            if (audioEl) audioEl.pause();
-        }, playDurations[currentRound] * 1000 + 300);
+        const duration = playDurations[currentRound];
+        const targetPct = timeProgressPercents[currentRound];
+        const currentAudio = new Audio(track.previewUrl);
+        audioEl = currentAudio;
+        currentAudio.volume = volumeSlider.value / 100;
+        currentAudio.addEventListener('playing', () => {
+            if (audioEl !== currentAudio) return;
+            window.ProgressAnim.start(duration, targetPct);
+            pauseTimer = setTimeout(() => {
+                if (audioEl === currentAudio) currentAudio.pause();
+            }, duration * 1000 + 150);
+        }, { once: true });
+        currentAudio.play().catch(() => {});
     }
 
     // ── Game ──────────────────────────────────────────────
     function loadNextTrack() {
+        window.ProgressAnim.stop();
         currentRound = 0;
         isArtistGuessed = (searchMode === 'artist');
         isTitleGuessed = false;
@@ -568,7 +613,6 @@ const ItunesMode = (() => {
         if (isArtistGuessed && isTitleGuessed) {
             playSuccessSound(); triggerEdgeGlow(); stopAudio();
             addToHistory(track.artist, track.name, true, playDurations[currentRound]);
-            if (typeof Auth !== 'undefined') Auth.addScore(currentRound);
             setTimeout(() => nextSong(), 2000);
         }
     }
@@ -627,6 +671,19 @@ const ItunesMode = (() => {
 
         itunesLoadBtn.addEventListener('click', () => { if (active) loadAndStart(); });
         itunesArtistQuery.addEventListener('keydown', e => { if (active && e.key === 'Enter') loadAndStart(); });
+
+        const decBtn = document.getElementById('itunesCountDec');
+        const incBtn = document.getElementById('itunesCountInc');
+        if (decBtn && incBtn) {
+            decBtn.addEventListener('click', () => {
+                const v = parseInt(itunesCount.value) || 10;
+                itunesCount.value = Math.max(1, v - 1);
+            });
+            incBtn.addEventListener('click', () => {
+                const v = parseInt(itunesCount.value) || 10;
+                itunesCount.value = Math.min(50, v + 1);
+            });
+        }
 
         document.getElementById('landingItunesBtn').addEventListener('click', () => {
             landingUI.style.display = 'none';
