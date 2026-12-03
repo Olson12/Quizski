@@ -127,15 +127,16 @@ const ItunesMode = (() => {
     const timeProgressPercents = [10, 20, 30, 50, 100];
 
     // ── DOM ───────────────────────────────────────────────
-    const landingUI           = document.getElementById('landingUI');
+    const appWrapper          = document.getElementById('app-wrapper');
     const itunesSetupUI       = document.getElementById('itunesSetupUI');
     const gameUI              = document.getElementById('gameUI');
-    const setupUI             = document.getElementById('setupUI');
-    const loginBtn            = document.getElementById('loginBtn');
     const itunesArtistQuery   = document.getElementById('itunesArtistQuery');
     const itunesCount         = document.getElementById('itunesCount');
     const itunesLoadBtn       = document.getElementById('itunesLoadBtn');
-    const secretDisplay       = document.getElementById('secretDisplay');
+    const secretText          = document.getElementById('secretText');
+    const coverLever          = document.getElementById('coverLever');
+    const coverCanvas         = document.getElementById('coverCanvas');
+    const coverFallback       = document.getElementById('coverFallback');
     const guessInput          = document.getElementById('guessInput');
     const submitGuessBtn      = document.getElementById('submitGuessBtn');
     const playBtn             = document.getElementById('playBtn');
@@ -151,6 +152,91 @@ const ItunesMode = (() => {
     const artistPanel         = document.getElementById('artistPanel');
     const genrePanel          = document.getElementById('genrePanel');
     const genreChips          = document.getElementById('genreChips');
+    const menuBtn             = document.getElementById('menuBtn');
+    const menuDropdown        = document.getElementById('menuDropdown');
+
+    // ── Pixelated Album Cover ─────────────────────────────
+    const PIXEL_STEPS = [7, 11, 17, 26, 40];
+    const BLUR_STEPS  = [10, 7, 5, 3, 1.5];
+    let coverEnabled  = false;
+    let coverImg      = null;
+    let coverUseFallback = false;
+    let coverRevealed = false;
+    let coverUrlNow   = '';
+
+    function renderCover() {
+        if (!coverCanvas) return;
+        const ctx = coverCanvas.getContext('2d');
+        const w = coverCanvas.width;
+        const h = coverCanvas.height;
+
+        if (coverUseFallback) {
+            coverCanvas.style.display = 'none';
+            coverFallback.style.display = 'block';
+            const blur = coverRevealed ? 0 : (BLUR_STEPS[currentRound] ?? 3);
+            coverFallback.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+            return;
+        }
+
+        coverFallback.style.display = 'none';
+        coverCanvas.style.display = 'block';
+        ctx.clearRect(0, 0, w, h);
+
+        if (!coverImg) {
+            ctx.fillStyle = '#0a0a0f';
+            ctx.fillRect(0, 0, w, h);
+            return;
+        }
+
+        if (coverRevealed) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(coverImg, 0, 0, w, h);
+            return;
+        }
+
+        const grid = PIXEL_STEPS[currentRound] ?? 10;
+        const off = document.createElement('canvas');
+        off.width = grid;
+        off.height = grid;
+        const offCtx = off.getContext('2d');
+        offCtx.imageSmoothingEnabled = true;
+        offCtx.drawImage(coverImg, 0, 0, grid, grid);
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, 0, 0, grid, grid, 0, 0, w, h);
+    }
+
+    function loadCover(url) {
+        coverUrlNow = url || '';
+        coverImg = null;
+        coverUseFallback = false;
+        coverRevealed = false;
+        renderCover();
+        if (!url) return;
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            if (coverUrlNow !== url) return;
+            coverImg = img;
+            renderCover();
+        };
+        img.onerror = () => {
+            if (coverUrlNow !== url) return;
+            coverUseFallback = true;
+            coverFallback.src = url;
+            renderCover();
+        };
+        img.src = url;
+    }
+
+    function applyCoverUI() {
+        const activeInGame = coverEnabled && gameUI.style.display !== 'none';
+        coverLever.classList.toggle('active', coverEnabled);
+        coverLever.setAttribute('aria-pressed', String(coverEnabled));
+        gameUI.classList.toggle('cover-mode', coverEnabled);
+        appWrapper.classList.toggle('cover-active', activeInGame);
+    }
 
     // ── Badge ─────────────────────────────────────────────
     function showBadge() {
@@ -300,6 +386,7 @@ const ItunesMode = (() => {
             name:       t.title,
             artist:     artistName_,
             previewUrl: t.preview,
+            coverUrl:   (t.album && (t.album.cover_medium || t.album.cover_big || t.album.cover)) || '',
         }));
 
         // 5. Minimum check
@@ -360,6 +447,7 @@ const ItunesMode = (() => {
                         name:       t.title,
                         artist:     realName,
                         previewUrl: t.preview,
+                        coverUrl:   (t.album && (t.album.cover_medium || t.album.cover_big || t.album.cover)) || '',
                     }));
 
                 // Tasuj top tracki żeby nie było zawsze tych samych hitów
@@ -433,6 +521,8 @@ const ItunesMode = (() => {
 
             itunesSetupUI.style.display = 'none';
             gameUI.style.display = 'flex';
+            applyCoverUI();
+            window.location.hash = 'gra';
             playBtn.disabled = false;
             nextRoundBtn.disabled = false;
             loadNextTrack();
@@ -507,6 +597,7 @@ const ItunesMode = (() => {
         timeProgressFill.style.width = timeProgressPercents[0] + '%';
         trackCounterDisplay.textContent = `${currentIndex + 1} / ${tracks.length}`;
         updateSecretDisplay();
+        loadCover(tracks[currentIndex]?.coverUrl);
     }
 
     function updateSecretDisplay() {
@@ -515,7 +606,7 @@ const ItunesMode = (() => {
         const mask = t => hideLength ? '*****' : t.replace(/[\p{L}\d]/gu, '*');
         const track = tracks[currentIndex];
         if (!track) return;
-        secretDisplay.textContent = `${isArtistGuessed ? track.artist : mask(track.artist)} - ${isTitleGuessed ? track.name : mask(track.name)}`;
+        secretText.textContent = `${isArtistGuessed ? track.artist : mask(track.artist)} - ${isTitleGuessed ? track.name : mask(track.name)}`;
     }
 
     function clean(str) { return str.toLowerCase().replace(/[^\p{L}\d\s]/gu, ""); }
@@ -560,7 +651,8 @@ const ItunesMode = (() => {
         currentIndex++;
         if (currentIndex >= tracks.length) {
             alert("To była ostatnia piosenka!");
-            goToSetup();
+            if (window.location.hash === '#gra') window.history.back();
+            else goToSetup();
             return;
         }
         loadNextTrack();
@@ -570,40 +662,41 @@ const ItunesMode = (() => {
         stopAudio();
         gameUI.style.display = 'none';
         itunesSetupUI.style.display = 'flex';
+        applyCoverUI();
         tracks = [];
         currentIndex = 0;
         historyList.innerHTML = '';
     }
 
     // ── Listenery gry ─────────────────────────────────────
-    function onPlay(e) {
-        if (!active) return;
-        e.stopImmediatePropagation();
+    function onPlay() {
         playBtn.disabled = true;
         setTimeout(() => { playBtn.disabled = false; }, 200);
         playFragment();
     }
 
-    function onNextRound(e) {
-        if (!active) return;
-        e.stopImmediatePropagation();
+    function onNextRound() {
         nextRoundBtn.disabled = true;
-        setTimeout(() => { nextRoundBtn.disabled = false; }, 200);
         stopAudio();
         if (currentRound < playDurations.length - 1) {
+            setTimeout(() => { nextRoundBtn.disabled = false; }, 200);
             currentRound++;
             timeDisplay.textContent = playDurations[currentRound];
             timeProgressFill.style.width = timeProgressPercents[currentRound] + '%';
+            renderCover();
         } else {
             isArtistGuessed = true; isTitleGuessed = true;
+            coverRevealed = true;
+            renderCover();
             updateSecretDisplay();
-            setTimeout(() => { nextSong(true); alert("Koniec prób! Następny utwór."); }, 300);
+            setTimeout(() => {
+                nextRoundBtn.disabled = false;
+                nextSong(true);
+            }, 1800);
         }
     }
 
-    function onSubmit(e) {
-        if (!active) return;
-        e.stopImmediatePropagation();
+    function onSubmit() {
         const track = tracks[currentIndex];
         const inputWords = clean(guessInput.value).split(/\s+/).filter(w => w.length > 0);
         if (!isArtistGuessed && clean(track.artist).split(/\s+/).some(w => inputWords.includes(w))) isArtistGuessed = true;
@@ -611,66 +704,68 @@ const ItunesMode = (() => {
         guessInput.value = '';
         updateSecretDisplay();
         if (isArtistGuessed && isTitleGuessed) {
+            coverRevealed = true;
+            renderCover();
             playSuccessSound(); triggerEdgeGlow(); stopAudio();
             addToHistory(track.artist, track.name, true, playDurations[currentRound]);
             setTimeout(() => nextSong(), 2000);
         }
     }
 
+    function updateVolumeFill() {
+        volumeSlider.style.setProperty('--vol', volumeSlider.value + '%');
+    }
+
     function onVolume() {
+        updateVolumeFill();
         if (audioEl) audioEl.volume = volumeSlider.value / 100;
     }
 
     function onToggleLength() {
-        if (active) updateSecretDisplay();
-    }
-
-    // ── Aktywuj / Deaktywuj ───────────────────────────────
-    function activate() {
-        active = true;
-        showBadge();
-        landingUI.style.display = 'none';
-        loginBtn.style.display = 'none';
-        setupUI.style.display = 'none';
-        gameUI.style.display = 'none';
-        itunesSetupUI.style.display = 'flex';
-
-        playBtn.addEventListener('click', onPlay, true);
-        nextRoundBtn.addEventListener('click', onNextRound, true);
-        submitGuessBtn.addEventListener('click', onSubmit, true);
-        volumeSlider.addEventListener('input', onVolume);
-        hideLengthToggle.addEventListener('change', onToggleLength);
-    }
-
-    function deactivate() {
-        active = false;
-        hideBadge();
-        stopAudio();
-        itunesSetupUI.style.display = 'none';
-        gameUI.style.display = 'none';
-        playBtn.removeEventListener('click', onPlay, true);
-        nextRoundBtn.removeEventListener('click', onNextRound, true);
-        submitGuessBtn.removeEventListener('click', onSubmit, true);
-        volumeSlider.removeEventListener('input', onVolume);
-        hideLengthToggle.removeEventListener('change', onToggleLength);
-    }
-
-    function showHome() {
-        deactivate();
-        setupUI.style.display = 'none';
-        loginBtn.style.display = 'none';
-        gameUI.style.display = 'none';
-        itunesSetupUI.style.display = 'none';
-        landingUI.style.display = 'flex';
+        updateSecretDisplay();
     }
 
     // ── Init ──────────────────────────────────────────────
     function init() {
+        active = true;
+        showBadge();
         buildGenreChips();
         setupTabs();
+        updateVolumeFill();
 
-        itunesLoadBtn.addEventListener('click', () => { if (active) loadAndStart(); });
-        itunesArtistQuery.addEventListener('keydown', e => { if (active && e.key === 'Enter') loadAndStart(); });
+        if (window.location.hash === '#gra') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDropdown.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
+
+        itunesLoadBtn.addEventListener('click', () => loadAndStart());
+        itunesArtistQuery.addEventListener('keydown', e => { if (e.key === 'Enter') loadAndStart(); });
+        guessInput.addEventListener('keydown', e => { if (e.key === 'Enter') onSubmit(); });
+
+        playBtn.addEventListener('click', onPlay);
+        nextRoundBtn.addEventListener('click', onNextRound);
+        submitGuessBtn.addEventListener('click', onSubmit);
+        volumeSlider.addEventListener('input', onVolume);
+        hideLengthToggle.addEventListener('change', onToggleLength);
+
+        if (coverLever) {
+            coverLever.addEventListener('click', () => {
+                coverEnabled = !coverEnabled;
+                applyCoverUI();
+                renderCover();
+            });
+        }
+
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash !== '#gra' && gameUI.style.display !== 'none') {
+                goToSetup();
+            }
+        });
 
         const decBtn = document.getElementById('itunesCountDec');
         const incBtn = document.getElementById('itunesCountInc');
@@ -684,38 +779,10 @@ const ItunesMode = (() => {
                 itunesCount.value = Math.min(50, v + 1);
             });
         }
-
-        document.getElementById('landingItunesBtn').addEventListener('click', () => {
-            landingUI.style.display = 'none';
-            activate();
-        });
-
-        document.getElementById('menuTrybItunes').addEventListener('click', () => {
-            document.getElementById('menuDropdown').classList.add('hidden');
-            if (!active) {
-                if (gameUI.style.display !== 'none') { location.reload(); return; }
-                landingUI.style.display = 'none';
-                setupUI.style.display = 'none';
-                loginBtn.style.display = 'none';
-                activate();
-            }
-        });
-
-        document.getElementById('menuTrybOG').addEventListener('click', () => {
-            document.getElementById('menuDropdown').classList.add('hidden');
-            if (active) { deactivate(); }
-        });
-
-        const homeBtn = document.getElementById('menuHome');
-        if (homeBtn) {
-            homeBtn.addEventListener('click', () => {
-                document.getElementById('menuDropdown').classList.add('hidden');
-                if (gameUI.style.display !== 'none') { location.reload(); return; }
-                showHome();
-            });
-        }
     }
 
-    return { init, activate, deactivate, isActive: () => active, goToSetup, stopAudio };
+    init();
+
+    return { goToSetup, stopAudio };
 
 })();

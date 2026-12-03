@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizski — Normalny</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="menuWrap">
+        <button id="menuBtn" class="menu-trigger">Q</button>
+        <div id="menuDropdown" class="dropdown hidden">
+            <button id="menuHome" onclick="window.location.href='index.html'">Strona główna</button>
+            <button id="menuTrybOG" data-tooltip="Wymaga logowania przez Spotify. Zgadywanie piosenek tylko całymi albumami." onclick="window.location.href='og.html'">Tryb OG</button>
+            <button id="menuTrybItunes" data-tooltip="Wpisz artystę lub gatunek albo wybierz gotową kategorię." onclick="window.location.href='normalny.html'">Normalny</button>
+        </div>
+    </div>
+    <div id="historyList"></div>
+    <div id="app-wrapper">
+        <h1>Quizski</h1>
+        <div class="waveform">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div id="itunesSetupUI" class="card">
+            <h2>Normalny</h2>
+            <div class="itunes-mode-toggle">
+                <button class="itunes-tab active" id="tabArtist" data-mode="artist">Artysta</button>
+                <button class="itunes-tab" id="tabGenre" data-mode="genre">Gatunek</button>
+            </div>
+            <div id="artistPanel">
+                <div class="input-row">
+                    <input type="text" id="itunesArtistQuery" placeholder="Wpisz nazwę artysty...">
+                </div>
+            </div>
+            <div id="genrePanel" style="display:none;">
+                <div class="genre-chips" id="genreChips"></div>
+            </div>
+            <div class="itunes-count-row">
+                <span class="count-label">Liczba utworów:</span>
+                <div class="number-stepper">
+                    <button type="button" class="stepper-btn" id="itunesCountDec">-</button>
+                    <input type="number" id="itunesCount" min="1" max="50" value="10">
+                    <button type="button" class="stepper-btn" id="itunesCountInc">+</button>
+                </div>
+                <button id="itunesLoadBtn">Szukaj i graj</button>
+            </div>
+        </div>
+        <div id="gameUI" class="card" style="display:none;">
+            <button type="button" id="coverLever" class="cover-lever tooltip-delayed" data-tooltip="Przełącz tryb zapikselowanej okładki albumu." aria-pressed="false" aria-label="Tryb okładki">
+                <span class="lever-mount">
+                    <span class="lever-slot"></span>
+                    <span class="lever-arm">
+                        <span class="lever-knob"></span>
+                    </span>
+                </span>
+                <span class="lever-led"></span>
+            </button>
+            <div id="secretDisplay">
+                <span id="secretText">*** - ***</span>
+                <div id="coverBox" class="cover-box" aria-hidden="true">
+                    <canvas id="coverCanvas" width="104" height="104"></canvas>
+                    <img id="coverFallback" alt="" />
+                </div>
+            </div>
+            <div class="mode-toggle">
+                <span>Pokaż długość</span>
+                <label class="switch">
+                    <input type="checkbox" id="hideLengthToggle">
+                    <span class="slider"></span>
+                </label>
+                <span>Ukryj długość</span>
+            </div>
+            <div class="stats-row">
+                <span>Czas: <span class="stat-value" id="timeDisplay">1</span>s</span>
+                <span>Piosenka: <span class="stat-value" id="trackCounterDisplay">0/0</span></span>
+            </div>
+            <div class="guess-row">
+                <input type="text" id="guessInput" placeholder="Wpisz artystę i/lub tytuł...">
+            </div>
+            <div class="time-progress-wrap">
+                <div class="time-progress-bar">
+                    <div class="time-progress-fill" id="timeProgressFill"></div>
+                    <div class="time-progress-live" id="timeProgressLive"></div>
+                </div>
+                <div class="time-labels">
+                    <span style="left:10%">1s</span>
+                    <span style="left:20%">2s</span>
+                    <span style="left:30%">3s</span>
+                    <span style="left:50%">5s</span>
+                    <span style="left:100%">10s</span>
+                </div>
+            </div>
+            <div class="play-row">
+                <button id="playBtn" class="tooltip-delayed" data-tooltip="Odtwarza aktualny fragment piosenki." disabled aria-label="Graj fragment">
+                    <svg class="pixel-play-icon" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                        <rect x="0" y="0" width="2" height="9" fill="currentColor"/>
+                        <rect x="2" y="1" width="2" height="7" fill="currentColor"/>
+                        <rect x="4" y="2" width="2" height="5" fill="currentColor"/>
+                        <rect x="6" y="3" width="2" height="3" fill="currentColor"/>
+                        <rect x="8" y="4" width="1" height="1" fill="currentColor"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="controls-row">
+                <button id="submitGuessBtn" class="tooltip-delayed" data-tooltip="Sprawdza wpisany tytuł lub artystę.">Zgadnij</button>
+                <button id="nextRoundBtn" class="tooltip-delayed" data-tooltip="Wydłuża fragment o kolejną rundę lub pomija utwór." disabled>✕ Nie wiem</button>
+            </div>
+            <div class="volume-row">
+                <span class="volume-icon">▼</span>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50">
+                <span class="volume-icon">▲</span>
+            </div>
+        </div>
+    </div>
+    <script src="sfx.js"></script>
+    <script src="itunes.js"></script>
+</body>
+</html>
