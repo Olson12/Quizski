@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizski — Ustawienia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="menuWrap">
+        <button id="menuBtn" class="menu-trigger">Q</button>
+        <div id="menuDropdown" class="dropdown hidden">
+            <button id="menuHome" onclick="window.location.href='index.html'">Strona główna</button>
+            <button id="menuTrybOG" data-tooltip="Wymaga logowania przez Spotify. Zgadywanie piosenek tylko całymi albumami." onclick="window.location.href='og.html'">Tryb OG</button>
+            <button id="menuTrybItunes" data-tooltip="Wpisz artystę lub gatunek albo wybierz gotową kategorię." onclick="window.location.href='normalny.html'">Normalny</button>
+            <button id="menuHistory" onclick="window.location.href='historia.html'">Historia</button>
+            <button id="menuSettings" onclick="window.location.href='ustawienia.html'">Ustawienia</button>
+        </div>
+    </div>
+    <div id="app-wrapper">
+        <h1>Quizski</h1>
+        <div class="waveform">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div id="settingsPageUI" class="card">
+            <h2>Ustawienia</h2>
+            <div class="settings-list">
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <span class="settings-row-title">Omijane piosenki</span>
+                        <span id="playedCountInfo" class="settings-row-sub">Zapamiętanych w tej sesji: 0</span>
+                    </div>
+                    <button type="button" id="clearPlayedBtn" data-tooltip="Czyści listę wcześniej zgadywanych i omijanych piosenek z tej sesji, aby mogły ponownie pojawiać się w grze.">Wyczyść</button>
+                </div>
+                <div id="settingsStatus" class="settings-status"></div>
+            </div>
+        </div>
+    </div>
+    <script src="sfx.js"></script>
+    <script src="history.js"></script>
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const menuDropdown = document.getElementById('menuDropdown');
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDropdown.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const countInfo = document.getElementById('playedCountInfo');
+            const clearBtn = document.getElementById('clearPlayedBtn');
+            const statusEl = document.getElementById('settingsStatus');
+
+            function refreshCount() {
+                const n = window.PlayedTracks ? window.PlayedTracks.count() : 0;
+                countInfo.textContent = `Zapamiętanych w tej sesji: ${n}`;
+            }
+
+            refreshCount();
+
+            clearBtn.addEventListener('click', () => {
+                if (window.PlayedTracks) window.PlayedTracks.clear();
+                refreshCount();
+                statusEl.textContent = 'Lista omijanych piosenek została wyczyszczona.';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -7,15 +7,42 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="customModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="customModalClose" aria-label="Zamknij">✕</button>
+            <h2>Kategoria Custom</h2>
+            <div class="custom-add-row">
+                <input type="text" id="customArtistInput" placeholder="Wpisz nazwę artysty...">
+                <button type="button" id="customAddBtn" class="custom-plus-btn" aria-label="Dodaj artystę">+</button>
+            </div>
+            <div id="customStatus" class="custom-status"></div>
+            <div id="customArtistList" class="custom-artist-list"></div>
+            <div class="custom-remember-row">
+                <div class="mode-toggle custom-remember-toggle" data-tooltip="Gdy włączone, lista zapisuje się w ciasteczku i zostaje po odświeżeniu. Gdy wyłączone, znika po refreshu.">
+                    <span class="toggle-side-label">Znika po<br>odświeżeniu</span>
+                    <label class="switch">
+                        <input type="checkbox" id="customRememberToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span class="toggle-side-label">Zapamiętaj</span>
+                </div>
+            </div>
+            <div class="custom-modal-footer">
+                <span id="customCountLabel" class="custom-count-label">Artystów: 0</span>
+                <button type="button" id="customDoneBtn">Gotowe</button>
+            </div>
+        </div>
+    </div>
     <div id="menuWrap">
         <button id="menuBtn" class="menu-trigger">Q</button>
         <div id="menuDropdown" class="dropdown hidden">
             <button id="menuHome" onclick="window.location.href='index.html'">Strona główna</button>
             <button id="menuTrybOG" data-tooltip="Wymaga logowania przez Spotify. Zgadywanie piosenek tylko całymi albumami." onclick="window.location.href='og.html'">Tryb OG</button>
             <button id="menuTrybItunes" data-tooltip="Wpisz artystę lub gatunek albo wybierz gotową kategorię." onclick="window.location.href='normalny.html'">Normalny</button>
+            <button id="menuHistory" onclick="window.location.href='historia.html'">Historia</button>
+            <button id="menuSettings" onclick="window.location.href='ustawienia.html'">Ustawienia</button>
         </div>
     </div>
-    <div id="historyList"></div>
     <div id="app-wrapper">
         <h1>Quizski</h1>
         <div class="waveform">
@@ -37,14 +64,58 @@
             <div id="genrePanel" style="display:none;">
                 <div class="genre-chips" id="genreChips"></div>
             </div>
+            <div class="mode-toggle feats-toggle">
+                <span>Bez featów</span>
+                <label class="switch">
+                    <input type="checkbox" id="allowFeatsToggle">
+                    <span class="slider"></span>
+                </label>
+                <span><span class="stacked-label">Zezwalaj na<br>featy</span></span>
+            </div>
             <div class="itunes-count-row">
-                <span class="count-label">Liczba utworów:</span>
-                <div class="number-stepper">
-                    <button type="button" class="stepper-btn" id="itunesCountDec">-</button>
-                    <input type="number" id="itunesCount" min="1" max="50" value="10">
-                    <button type="button" class="stepper-btn" id="itunesCountInc">+</button>
+                <div class="count-group">
+                    <span class="count-label">Utwory:</span>
+                    <div class="number-stepper">
+                        <button type="button" class="stepper-btn" id="itunesCountDec">-</button>
+                        <input type="number" id="itunesCount" min="1" max="50" value="10">
+                        <button type="button" class="stepper-btn" id="itunesCountInc">+</button>
+                    </div>
                 </div>
-                <button id="itunesLoadBtn">Szukaj i graj</button>
+                <div class="load-center-col">
+                    <div class="load-btn-wrap">
+                        <button id="itunesLoadBtn">Szukaj i graj</button>
+                        <div id="loadErrorBubble" class="load-error-bubble hidden" role="alert"></div>
+                    </div>
+                    <div class="popularity-wrap" id="popularityWrap">
+                        <button type="button" id="popularityBtn" class="popularity-btn" aria-haspopup="listbox" aria-expanded="false">
+                            <span id="popularityLabel">Zwykły</span>
+                            <span class="popularity-caret">▾</span>
+                        </button>
+                        <div id="popularityMenu" class="popularity-menu hidden" role="listbox">
+                            <button type="button" class="popularity-opt" data-pop="normik">Normik</button>
+                            <button type="button" class="popularity-opt active" data-pop="zwykly">Zwykły</button>
+                            <button type="button" class="popularity-opt" data-pop="nisza">Nisza</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="edit-group">
+                    <button type="button" id="customEditBtn" class="gear-btn tooltip-delayed gear-hidden" data-tooltip="Edytuj własną kategorię Custom." aria-label="Edytuj kategorię Custom">
+                        <svg class="pixel-gear-icon" viewBox="0 0 11 11" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
+                            <rect x="4" y="0" width="3" height="2" fill="currentColor"/>
+                            <rect x="4" y="9" width="3" height="2" fill="currentColor"/>
+                            <rect x="0" y="4" width="2" height="3" fill="currentColor"/>
+                            <rect x="9" y="4" width="2" height="3" fill="currentColor"/>
+                            <rect x="1" y="1" width="2" height="2" fill="currentColor"/>
+                            <rect x="8" y="1" width="2" height="2" fill="currentColor"/>
+                            <rect x="1" y="8" width="2" height="2" fill="currentColor"/>
+                            <rect x="8" y="8" width="2" height="2" fill="currentColor"/>
+                            <rect x="2" y="2" width="7" height="2" fill="currentColor"/>
+                            <rect x="2" y="7" width="7" height="2" fill="currentColor"/>
+                            <rect x="2" y="4" width="2" height="3" fill="currentColor"/>
+                            <rect x="7" y="4" width="2" height="3" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
         <div id="gameUI" class="card" style="display:none;">
@@ -115,6 +186,7 @@
         </div>
     </div>
     <script src="sfx.js"></script>
+    <script src="history.js"></script>
     <script src="itunes.js"></script>
 </body>
 </html>

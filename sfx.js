@@ -182,9 +182,93 @@
         osc.stop(now + 0.08);
     }
 
+    // Czysty, sprężysty klik przełącznika mechanicznego (switch featów)
+    function playHeavySwitchClick(turningOn) {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        // Krótki, czysty "snap" (wysoki szybki opad)
+        const snap = ac.createOscillator();
+        const sGain = ac.createGain();
+        snap.type = 'sine';
+        snap.frequency.setValueAtTime(turningOn ? 1150 : 780, now);
+        snap.frequency.exponentialRampToValueAtTime(turningOn ? 340 : 230, now + 0.018);
+        sGain.gain.setValueAtTime(0.18, now);
+        sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+        snap.connect(sGain);
+        sGain.connect(ac.destination);
+        snap.start(now);
+        snap.stop(now + 0.025);
+
+        // Drugie mini-kliknięcie zatrzasku po 14ms
+        const latch = ac.createOscillator();
+        const lGain = ac.createGain();
+        latch.type = 'triangle';
+        const t2 = now + 0.014;
+        latch.frequency.setValueAtTime(turningOn ? 1600 : 1050, t2);
+        latch.frequency.exponentialRampToValueAtTime(turningOn ? 700 : 420, t2 + 0.012);
+        lGain.gain.setValueAtTime(0.09, t2);
+        lGain.gain.exponentialRampToValueAtTime(0.001, t2 + 0.016);
+        latch.connect(lGain);
+        lGain.connect(ac.destination);
+        latch.start(t2);
+        latch.stop(t2 + 0.02);
+    }
+
+    // Dźwięki trybów popularności (w stylu dźwigni: Normik najwyższy, Zwykły średni, Nisza najniższy)
+    function playPopularityMode(mode) {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+
+        if (mode === 'normik') {
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.setValueAtTime(880, now + 0.026);
+            gain.gain.setValueAtTime(0.095, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.072);
+        } else if (mode === 'nisza') {
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.setValueAtTime(130, now + 0.032);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+        } else {
+            // zwykly
+            osc.frequency.setValueAtTime(380, now);
+            osc.frequency.setValueAtTime(480, now + 0.028);
+            gain.gain.setValueAtTime(0.095, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.075);
+        }
+    }
+
+    document.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'allowFeatsToggle') {
+            playHeavySwitchClick(e.target.checked);
+        }
+    });
+
     document.addEventListener('pointerdown', (e) => {
         const btn = e.target.closest('button');
         if (!btn || btn.disabled) return;
+        if (btn.classList.contains('popularity-opt')) {
+            playPopularityMode(btn.dataset.pop);
+            return;
+        }
         if (btn.id === 'playBtn') {
             playJuicyClick();
             return;
@@ -202,6 +286,10 @@
             return;
         }
         if (btn.id === 'itunesLoadBtn' || btn.id === 'loadPlaylistBtn') {
+            if (btn.classList.contains('btn-blocked')) {
+                playSkip();
+                return;
+            }
             playMarioStart();
             return;
         }

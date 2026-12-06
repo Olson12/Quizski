@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizski — Historia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="menuWrap">
+        <button id="menuBtn" class="menu-trigger">Q</button>
+        <div id="menuDropdown" class="dropdown hidden">
+            <button id="menuHome" onclick="window.location.href='index.html'">Strona główna</button>
+            <button id="menuTrybOG" data-tooltip="Wymaga logowania przez Spotify. Zgadywanie piosenek tylko całymi albumami." onclick="window.location.href='og.html'">Tryb OG</button>
+            <button id="menuTrybItunes" data-tooltip="Wpisz artystę lub gatunek albo wybierz gotową kategorię." onclick="window.location.href='normalny.html'">Normalny</button>
+            <button id="menuHistory" onclick="window.location.href='historia.html'">Historia</button>
+            <button id="menuSettings" onclick="window.location.href='ustawienia.html'">Ustawienia</button>
+        </div>
+    </div>
+    <div id="app-wrapper">
+        <h1>Quizski</h1>
+        <div class="waveform">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div id="historyPageUI" class="card">
+            <h2>Historia gier</h2>
+            <div id="historyGamesList" class="history-games-list"></div>
+        </div>
+    </div>
+    <script src="sfx.js"></script>
+    <script src="history.js"></script>
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const menuDropdown = document.getElementById('menuDropdown');
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDropdown.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
+
+        document.addEventListener('DOMContentLoaded', () => {
+            QuizHistory.markHistoryRead();
+            const container = document.getElementById('historyGamesList');
+            const games = QuizHistory.getGames();
+
+            if (!games || games.length === 0) {
+                container.innerHTML = '<div class="history-empty">Brak zapisanych gier. Rozegraj rundę, aby pojawiły się tutaj ostatnie 5 wyników.</div>';
+                return;
+            }
+
+            const POP_LABELS = { normik: 'Normik', zwykly: 'Zwykły', nisza: 'Nisza' };
+
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'history-game-card';
+
+                const d = new Date(game.date);
+                const dateStr = isNaN(d.getTime()) ? '' : d.toLocaleString('pl-PL', {
+                    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+                });
+
+                const scoreClass = game.score >= 70 ? 'score-high' : (game.score >= 40 ? 'score-mid' : 'score-low');
+                const popBadge = game.popularity && POP_LABELS[game.popularity]
+                    ? `<span class="hg-badge ${game.popularity === 'nisza' ? 'hg-nisza' : ''}">${POP_LABELS[game.popularity]}</span>`
+                    : '';
+
+                const header = document.createElement('div');
+                header.className = 'hg-header';
+                header.innerHTML = `
+                    <div class="hg-info">
+                        <div class="hg-title-row">
+                            <span class="hg-label"></span>
+                            ${popBadge}
+                        </div>
+                        <div class="hg-meta">${game.mode} • Trafione: ${game.guessedCount}/${game.totalCount}${dateStr ? ' • ' + dateStr : ''}</div>
+                    </div>
+                    <div class="hg-score ${scoreClass}">
+                        <span class="hg-score-val">${game.score}</span>
+                        <span class="hg-score-max">/100</span>
+                    </div>
+                `;
+                header.querySelector('.hg-label').textContent = game.label || 'Gra';
+
+                const tracksWrap = document.createElement('div');
+                tracksWrap.className = 'hg-tracks hidden';
+
+                (game.tracks || []).forEach(tr => {
+                    const row = document.createElement('div');
+                    row.className = 'hg-track-row ' + (tr.g ? 'guessed' : 'failed');
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'hg-track-name';
+                    nameEl.textContent = `${tr.a} - ${tr.t}`;
+                    const timeEl = document.createElement('span');
+                    timeEl.className = 'hg-track-time';
+                    timeEl.textContent = tr.g ? `✓ ${tr.s}s` : '✕';
+                    row.appendChild(nameEl);
+                    row.appendChild(timeEl);
+                    tracksWrap.appendChild(row);
+                });
+
+                header.addEventListener('click', () => {
+                    tracksWrap.classList.toggle('hidden');
+                    card.classList.toggle('expanded');
+                });
+
+                card.appendChild(header);
+                card.appendChild(tracksWrap);
+                container.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>

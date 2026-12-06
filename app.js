@@ -60,7 +60,6 @@ const timeProgressFill    = document.getElementById('timeProgressFill');
 const menuBtn             = document.getElementById('menuBtn');
 const menuDropdown        = document.getElementById('menuDropdown');
 const menuLogout          = document.getElementById('menuLogout');
-const historyList         = document.getElementById('historyList');
 
 let player;
 let deviceId;
@@ -76,8 +75,11 @@ let isAlbumMode = false;
 let currentArtist = "";
 let currentTitle = "";
 let currentAlbumCover = "";
+let currentAlbumName = "";
+let sessionResults = [];
 let isArtistGuessed = false;
 let isTitleGuessed = false;
+let isTransitioning = false;
 let spotifyToken = null;
 
 // ── Pixelated Album Cover ─────────────────────────────────
@@ -202,16 +204,8 @@ menuLogout.addEventListener('click', () => {
     }
 });
 
-function addToHistory(artist, title, guessed, secondsUsed) {
-    const item = document.createElement('div');
-    item.classList.add('history-item', guessed ? 'guessed' : 'failed');
-    const artistEl = document.createElement('div'); artistEl.classList.add('h-artist'); artistEl.textContent = artist;
-    const titleEl  = document.createElement('div'); titleEl.classList.add('h-title');  titleEl.textContent = title;
-    const timeEl   = document.createElement('div'); timeEl.classList.add('h-time');
-    timeEl.textContent = guessed ? `✓ ${secondsUsed}s` : '✕ nie zgadnięto';
-    item.appendChild(artistEl); item.appendChild(titleEl); item.appendChild(timeEl);
-    historyList.appendChild(item);
-    historyList.scrollTop = historyList.scrollHeight;
+function recordResult(artist, title, guessed, roundIndex, secondsUsed) {
+    sessionResults.push({ artist, title, guessed, roundIndex, secondsUsed });
 }
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -330,8 +324,8 @@ function returnToSetup() {
     loginBtn.style.display = userToken ? 'none' : 'block';
     applyCoverUI();
     playlistTracks = [];
+    sessionResults = [];
     currentTrackIndex = 0;
-    historyList.innerHTML = '';
 }
 
 window.addEventListener('hashchange', () => {
@@ -407,14 +401,20 @@ loadPlaylistBtn.addEventListener('click', async () => {
         }
         const data = await response.json();
         currentAlbumCover = (data.images && (data.images[1]?.url || data.images[0]?.url)) || '';
+        currentAlbumName = data.name || 'Album Spotify';
         const items = (data.tracks && data.tracks.items) || [];
         playlistTracks = items.filter(t => t && t.uri);
 
         if (playlistTracks.length === 0) { alert("Nie znaleziono utworów."); return; }
 
         isAlbumMode = true;
+        if (window.PlayedTracks) {
+            const playedSet = window.PlayedTracks.getSet();
+            const unplayed = playlistTracks.filter(t => !playedSet.has(window.PlayedTracks.makeKey(t.artists[0]?.name, t.name)));
+            if (unplayed.length > 0) playlistTracks = unplayed;
+        }
         shuffleArray(playlistTracks);
-        historyList.innerHTML = '';
+        sessionResults = [];
         setupUI.style.display = 'none';
         gameUI.style.display = 'flex';
         applyCoverUI();
@@ -436,6 +436,12 @@ function updateTimeProgress() {
 
 function loadNextSongData() {
     ProgressAnim.stop();
+    isTransitioning = false;
+    if (deviceId) {
+        playBtn.disabled = false;
+        nextRoundBtn.disabled = false;
+    }
+    submitGuessBtn.disabled = false;
     currentRound = 0;
     timeDisplay.textContent = playDurations[0];
     updateTimeProgress();
@@ -446,6 +452,7 @@ function loadNextSongData() {
     isTitleGuessed = false;
     guessInput.value = '';
     updateSecretDisplay();
+    if (window.PlayedTracks) window.PlayedTracks.mark(currentArtist, currentTitle);
     loadCover(currentAlbumCover);
     trackCounterDisplay.textContent = `${currentTrackIndex + 1} / ${playlistTracks.length}`;
 }
@@ -459,6 +466,7 @@ function updateSecretDisplay() {
 function clean(str) { return str.toLowerCase().replace(/[^\p{L}\d\s]/gu, ""); }
 
 submitGuessBtn.addEventListener('click', () => {
+    if (isTransitioning) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const inputWords = clean(guessInput.value).split(/\s+/).filter(w => w.length > 0);
     if (!isArtistGuessed && clean(currentArtist).split(/\s+/).some(w => inputWords.includes(w))) isArtistGuessed = true;
@@ -466,19 +474,30 @@ submitGuessBtn.addEventListener('click', () => {
     guessInput.value = '';
     updateSecretDisplay();
     if (isArtistGuessed && isTitleGuessed) {
+        isTransitioning = true;
+        playBtn.disabled = true;
+        submitGuessBtn.disabled = true;
+        nextRoundBtn.disabled = true;
         coverRevealed = true;
         renderCover();
         playSuccessSound(); triggerEdgeGlow();
-        addToHistory(currentArtist, currentTitle, true, playDurations[currentRound]);
+        recordResult(currentArtist, currentTitle, true, currentRound, playDurations[currentRound]);
         setTimeout(() => nextSong(), 2000);
     }
 });
 
 function nextSong(failed = false) {
-    if (failed) addToHistory(currentArtist, currentTitle, false, null);
+    if (failed) recordResult(currentArtist, currentTitle, false, null, null);
     currentTrackIndex++;
     if (currentTrackIndex >= playlistTracks.length) {
-        alert("To była ostatnia piosenka!");
+        if (window.QuizHistory) {
+            window.QuizHistory.saveGame({
+                mode: 'Tryb OG',
+                label: currentAlbumName || 'Album Spotify',
+                popularity: null,
+                tracks: sessionResults,
+            });
+        }
         if (window.location.hash === '#gra') window.history.back();
         else returnToSetup();
         return;
@@ -487,8 +506,9 @@ function nextSong(failed = false) {
 }
 
 playBtn.addEventListener('click', () => {
+    if (isTransitioning) return;
     playBtn.disabled = true;
-    setTimeout(() => { playBtn.disabled = false; }, 200);
+    setTimeout(() => { if (!isTransitioning) playBtn.disabled = false; }, 200);
 
     if (!deviceId || !userToken) { localStorage.clear(); location.reload(); return; }
     clearTimeout(pauseTimeout);
@@ -502,6 +522,7 @@ playBtn.addEventListener('click', () => {
 });
 
 nextRoundBtn.addEventListener('click', () => {
+    if (isTransitioning) return;
     nextRoundBtn.disabled = true;
 
     clearTimeout(pauseTimeout);
@@ -509,18 +530,21 @@ nextRoundBtn.addEventListener('click', () => {
     if (player) player.pause();
 
     if (currentRound < playDurations.length - 1) {
-        setTimeout(() => { nextRoundBtn.disabled = false; }, 200);
+        setTimeout(() => { if (!isTransitioning) nextRoundBtn.disabled = false; }, 200);
         currentRound++;
         timeDisplay.textContent = playDurations[currentRound];
         updateTimeProgress();
         renderCover();
     } else {
+        isTransitioning = true;
+        playBtn.disabled = true;
+        submitGuessBtn.disabled = true;
+        nextRoundBtn.disabled = true;
         isArtistGuessed = true; isTitleGuessed = true;
         coverRevealed = true;
         renderCover();
         updateSecretDisplay();
         setTimeout(() => {
-            nextRoundBtn.disabled = false;
             nextSong(true);
         }, 1800);
     }

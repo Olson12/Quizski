@@ -18,6 +18,8 @@
             <button id="menuHome" onclick="window.location.href='index.html'">Strona główna</button>
             <button id="menuTrybOG" data-tooltip="Wymaga logowania przez Spotify. Zgadywanie piosenek tylko całymi albumami." onclick="window.location.href='og.html'">Tryb OG</button>
             <button id="menuTrybItunes" data-tooltip="Wpisz artystę lub gatunek albo wybierz gotową kategorię." onclick="window.location.href='normalny.html'">Normalny</button>
+            <button id="menuHistory" onclick="window.location.href='historia.html'">Historia</button>
+            <button id="menuSettings" onclick="window.location.href='ustawienia.html'">Ustawienia</button>
         </div>
     </div>
     <div id="app-wrapper">
@@ -45,5 +47,6 @@
         document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
     </script>
     <script src="sfx.js"></script>
+    <script src="history.js"></script>
 </body>
 </html>
