@@ -47,17 +47,17 @@ body::after {
     font-size: 1.35rem !important; letter-spacing: 0 !important;
     width: 36px; height: 36px; padding: 0 !important;
     border: 1px solid var(--border); color: var(--accent);
-    display: flex; align-items: center; justify-content: center; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; border-radius: 10px;
 }
 
 .dropdown {
     position: absolute; top: calc(100% + 8px); left: 0;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 2px; min-width: 220px; overflow: visible;
+    border-radius: 12px; min-width: 220px; overflow: visible;
     z-index: 200; animation: fadeUp .15s ease both;
 }
 .dropdown::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 1px;
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
 }
 .dropdown.hidden { display: none; }
@@ -76,7 +76,7 @@ body::after {
     position: fixed; top: 1rem; right: 1.25rem;
     width: 220px; max-height: calc(100vh - 2rem);
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 2px; overflow-y: auto; z-index: 90;
+    border-radius: 12px; overflow-y: auto; z-index: 90;
     display: flex; flex-direction: column;
 }
 #historyList:empty { display: none; }
@@ -131,12 +131,12 @@ h2 {
 /* ─── CARD ──────────────────────────────────────────────── */
 .card {
     width: 100%; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 2px; padding: 2rem;
+    border: 1px solid var(--border); border-radius: 16px; padding: 2rem;
     position: relative; animation: fadeUp .5s ease both;
     display: flex; flex-direction: column; gap: 1.25rem;
 }
 .card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 2px;
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
 }
 
@@ -145,7 +145,7 @@ button {
     font-family: 'Pixelify Sans', sans-serif; font-size: .92rem; font-weight: 600;
     letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
     border: 1px solid var(--accent); background: transparent; color: var(--accent);
-    padding: .75rem 1.25rem; border-radius: 2px; position: relative; overflow: visible;
+    padding: .75rem 1.25rem; border-radius: 10px; position: relative; overflow: visible;
     line-height: 1.3;
     transition: transform .15s ease;
 }
@@ -166,7 +166,7 @@ button[data-tooltip]::after {
     padding: .65rem .8rem;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 2px;
+    border-radius: 10px;
     color: var(--text);
     font-family: 'Pixelify Sans', sans-serif;
     font-size: .78rem;
@@ -288,7 +288,7 @@ button.tooltip-delayed[data-tooltip]:hover::after {
 input[type="text"], input[type="password"], input[type="number"] {
     font-family: 'Pixelify Sans', sans-serif; font-size: 1rem; width: 100%;
     background: var(--surface2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 2px;
+    border: 1px solid var(--border); border-radius: 10px;
     padding: .75rem 1rem; outline: none;
     transition: border-color .2s, box-shadow .2s;
     caret-color: var(--accent);
@@ -304,8 +304,8 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .number-stepper {
     display: inline-flex; align-items: stretch;
-    border: 1px solid var(--border); border-radius: 2px;
-    background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface2); overflow: hidden;
 }
 .number-stepper input[type="number"] {
     border: none; border-radius: 0; background: transparent;
@@ -341,7 +341,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
 
 /* ─── ITUNES TABS ───────────────────────────────────────── */
 .itunes-mode-toggle {
-    display: flex; gap: 0; border: 1px solid var(--border); border-radius: 2px; overflow: hidden;
+    display: flex; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
 }
 .itunes-tab {
     flex: 1; padding: .6rem 1rem; font-size: .88rem; letter-spacing: .08em;
@@ -359,7 +359,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
 .genre-chip {
     padding: .45rem .85rem; font-size: .82rem; letter-spacing: .05em;
     border: 1px solid var(--border); color: var(--muted); background: var(--surface2);
-    border-radius: 2px; cursor: pointer; box-shadow: none;
+    border-radius: 10px; cursor: pointer; box-shadow: none;
     transition: border-color .15s, color .15s, background .15s, transform .15s ease;
 }
 .genre-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(0,255,136,.08); }
@@ -376,7 +376,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
     padding: 1.5rem; 
     background: var(--surface2);
     border: 1px solid var(--border); 
-    border-radius: 2px;
+    border-radius: 5px;
     min-height: 80px; 
     display: flex; 
     align-items: center; 
@@ -396,26 +396,29 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
 .cover-box {
     width: 0;
     height: 0;
+    padding: 0;
     margin-left: 0;
     opacity: 0;
     overflow: hidden;
     flex-shrink: 0;
-    background: var(--bg);
-    border: 0 solid var(--border);
-    border-radius: 2px;
+    background: #242430;
+    border: 0 solid #48485a;
+    border-radius: 12px;
     transition: width .45s cubic-bezier(.22, 1, .36, 1),
                 height .45s cubic-bezier(.22, 1, .36, 1),
+                padding .45s cubic-bezier(.22, 1, .36, 1),
                 margin-left .45s cubic-bezier(.22, 1, .36, 1),
                 opacity .3s ease,
                 border-width .2s ease;
 }
 
 #gameUI.cover-mode .cover-box {
-    width: 104px;
-    height: 104px;
+    width: 112px;
+    height: 112px;
+    padding: 5px;
     margin-left: 1.25rem;
     opacity: 1;
-    border-width: 1px;
+    border-width: 2px;
 }
 
 #coverCanvas,
@@ -423,6 +426,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
     width: 100%;
     height: 100%;
     display: block;
+    border-radius: 0;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
@@ -485,7 +489,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
     background: var(--surface);
     border: 1px solid var(--border);
     border-left: none;
-    border-radius: 0 2px 2px 0;
+    border-radius: 0 12px 12px 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -496,7 +500,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
     height: 44px;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 1px;
+    border-radius: 999px;
 }
 
 .lever-arm {
@@ -521,7 +525,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
     height: 12px;
     background: var(--muted);
     border: 2px solid var(--surface2);
-    border-radius: 1px;
+    border-radius: 5px;
     box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
     transition: background .2s ease;
 }
@@ -538,7 +542,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
     width: 6px;
     height: 4px;
     background: var(--border);
-    border-radius: 1px;
+    border-radius: 999px;
     transition: background .2s ease;
 }
 
@@ -558,7 +562,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
 }
 
 #secretDisplay::after {
-    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    content: ''; position: absolute; bottom: 0; left: 5px; right: 5px; height: 1px;
     background: linear-gradient(90deg, transparent, var(--accent2), transparent); opacity: .5;
 }
 
@@ -594,7 +598,7 @@ input[type="range"] {
     -webkit-appearance: none; appearance: none; width: 100%;
     height: 4px;
     background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--vol, 50%), var(--border) var(--vol, 50%), var(--border) 100%);
-    border-radius: 2px; outline: none; cursor: pointer;
+    border-radius: 999px; outline: none; cursor: pointer;
 }
 input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -633,7 +637,7 @@ input[type="range"]::-moz-range-thumb {
 .time-progress-bar {
     position: relative;
     width: 100%; height: 8px; background: var(--surface2);
-    border: 1px solid var(--border); border-radius: 2px; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
 }
 .time-progress-fill {
     position: absolute; top: 0; left: 0;
@@ -657,7 +661,7 @@ input[type="range"]::-moz-range-thumb {
 .stats-row {
     display: flex; justify-content: space-between; align-items: center;
     padding: .75rem 1rem; background: var(--surface2);
-    border: 1px solid var(--border); border-radius: 2px;
+    border: 1px solid var(--border); border-radius: 10px;
     font-size: .9rem; color: var(--muted); letter-spacing: .06em;
     flex-wrap: wrap; gap: .5rem;
 }
