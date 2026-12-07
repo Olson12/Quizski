@@ -383,9 +383,9 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
         badge.style.cssText = `
             position:fixed; top:1rem; left:50%; transform:translateX(-50%);
             font-family:'Pixelify Sans',sans-serif; font-size:0.7rem; font-weight:600;
-            letter-spacing:0.12em; text-transform:uppercase; color:#262636;
-            border:1px solid #181822; padding:0.2rem 0.65rem; border-radius:8px;
-            background:rgba(12,12,18,0.6); z-index:200; pointer-events:none;
+            letter-spacing:0.12em; text-transform:uppercase; color:var(--muted);
+            border:1px solid var(--border); padding:0.2rem 0.65rem; border-radius:8px;
+            background:var(--surface); opacity:0.45; z-index:200; pointer-events:none;
         `;
         document.body.appendChild(badge);
     }
