@@ -263,6 +263,8 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
     const allowFeatsToggle    = document.getElementById('allowFeatsToggle');
     const secretText          = document.getElementById('secretText');
     const coverLever          = document.getElementById('coverLever');
+    const coverLeverMobile    = document.getElementById('coverLeverMobile');
+    const hideLengthEyeBtn    = document.getElementById('hideLengthEyeBtn');
     const coverCanvas         = document.getElementById('coverCanvas');
     const coverFallback       = document.getElementById('coverFallback');
     const guessInput          = document.getElementById('guessInput');
@@ -270,6 +272,7 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
     const playBtn             = document.getElementById('playBtn');
     const nextRoundBtn        = document.getElementById('nextRoundBtn');
     const timeDisplay         = document.getElementById('timeDisplay');
+    const timeDisplayMobile   = document.getElementById('timeDisplayMobile');
     const timeProgressFill    = document.getElementById('timeProgressFill');
     const trackCounterDisplay = document.getElementById('trackCounterDisplay');
     const hideLengthToggle    = document.getElementById('hideLengthToggle');
@@ -359,8 +362,14 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
 
     function applyCoverUI() {
         const activeInGame = coverEnabled && gameUI.style.display !== 'none';
-        coverLever.classList.toggle('active', coverEnabled);
-        coverLever.setAttribute('aria-pressed', String(coverEnabled));
+        if (coverLever) {
+            coverLever.classList.toggle('active', coverEnabled);
+            coverLever.setAttribute('aria-pressed', String(coverEnabled));
+        }
+        if (coverLeverMobile) {
+            coverLeverMobile.classList.toggle('active', coverEnabled);
+            coverLeverMobile.setAttribute('aria-pressed', String(coverEnabled));
+        }
         gameUI.classList.toggle('cover-mode', coverEnabled);
         appWrapper.classList.toggle('cover-active', activeInGame);
     }
@@ -871,6 +880,7 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
 
             itunesSetupUI.style.display = 'none';
             gameUI.style.display = 'flex';
+            appWrapper.classList.add('in-game');
             document.body.classList.toggle('theme-nisza', popularityMode === 'nisza');
             applyCoverUI();
             window.location.hash = 'gra';
@@ -955,6 +965,7 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
         isTitleGuessed = false;
         guessInput.value = '';
         timeDisplay.textContent = playDurations[0];
+        if (timeDisplayMobile) timeDisplayMobile.textContent = playDurations[0];
         timeProgressFill.style.width = timeProgressPercents[0] + '%';
         trackCounterDisplay.textContent = `${currentIndex + 1} / ${tracks.length}`;
         updateSecretDisplay();
@@ -1024,6 +1035,7 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
 
     function goToSetup() {
         stopAudio();
+        appWrapper.classList.remove('in-game');
         document.body.classList.remove('theme-nisza');
         gameUI.style.display = 'none';
         itunesSetupUI.style.display = 'flex';
@@ -1049,6 +1061,7 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
             setTimeout(() => { if (!isTransitioning) nextRoundBtn.disabled = false; }, 200);
             currentRound++;
             timeDisplay.textContent = playDurations[currentRound];
+            if (timeDisplayMobile) timeDisplayMobile.textContent = playDurations[currentRound];
             timeProgressFill.style.width = timeProgressPercents[currentRound] + '%';
             renderCover();
         } else {
@@ -1098,6 +1111,10 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
     }
 
     function onToggleLength() {
+        if (hideLengthEyeBtn) {
+            hideLengthEyeBtn.classList.toggle('is-hidden', hideLengthToggle.checked);
+            hideLengthEyeBtn.setAttribute('aria-pressed', String(hideLengthToggle.checked));
+        }
         updateSecretDisplay();
     }
 
@@ -1313,11 +1330,19 @@ const ItunesMode = (() => { //xd teraz patrze tutaj jest itunes mode i to jest l
         volumeSlider.addEventListener('input', onVolume);
         hideLengthToggle.addEventListener('change', onToggleLength);
 
-        if (coverLever) {
-            coverLever.addEventListener('click', () => {
-                coverEnabled = !coverEnabled;
-                applyCoverUI();
-                renderCover();
+        const toggleCover = () => {
+            coverEnabled = !coverEnabled;
+            applyCoverUI();
+            renderCover();
+        };
+
+        if (coverLever) coverLever.addEventListener('click', toggleCover);
+        if (coverLeverMobile) coverLeverMobile.addEventListener('click', toggleCover);
+
+        if (hideLengthEyeBtn) {
+            hideLengthEyeBtn.addEventListener('click', () => {
+                hideLengthToggle.checked = !hideLengthToggle.checked;
+                onToggleLength();
             });
         }
 

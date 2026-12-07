@@ -64,57 +64,60 @@
             <div id="genrePanel" style="display:none;">
                 <div class="genre-chips" id="genreChips"></div>
             </div>
-            <div class="mode-toggle feats-toggle">
-                <span>Bez featów</span>
-                <label class="switch">
-                    <input type="checkbox" id="allowFeatsToggle">
-                    <span class="slider"></span>
-                </label>
-                <span><span class="stacked-label">Zezwalaj na<br>featy</span></span>
-            </div>
-            <div class="itunes-count-row">
-                <div class="count-group">
-                    <span class="count-label">Utwory:</span>
-                    <div class="number-stepper">
-                        <button type="button" class="stepper-btn" id="itunesCountDec">-</button>
-                        <input type="number" id="itunesCount" min="1" max="50" value="10">
-                        <button type="button" class="stepper-btn" id="itunesCountInc">+</button>
-                    </div>
+            <div class="setup-bottom-grid">
+                <div class="mode-toggle feats-toggle">
+                    <span>Bez featów</span>
+                    <label class="switch">
+                        <input type="checkbox" id="allowFeatsToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span><span class="stacked-label">Zezwalaj na<br>featy</span></span>
                 </div>
-                <div class="load-center-col">
-                    <div class="load-btn-wrap">
-                        <button id="itunesLoadBtn">Szukaj i graj</button>
-                        <div id="loadErrorBubble" class="load-error-bubble hidden" role="alert"></div>
-                    </div>
-                    <div class="popularity-wrap" id="popularityWrap">
-                        <button type="button" id="popularityBtn" class="popularity-btn" aria-haspopup="listbox" aria-expanded="false">
-                            <span id="popularityLabel">Zwykły</span>
-                            <span class="popularity-caret">▾</span>
-                        </button>
-                        <div id="popularityMenu" class="popularity-menu hidden" role="listbox">
-                            <button type="button" class="popularity-opt" data-pop="normik">Normik</button>
-                            <button type="button" class="popularity-opt active" data-pop="zwykly">Zwykły</button>
-                            <button type="button" class="popularity-opt" data-pop="nisza">Nisza</button>
+                <div class="itunes-count-row">
+                    <div class="count-group">
+                        <span class="count-label">Utwory:</span>
+                        <div class="number-stepper">
+                            <button type="button" class="stepper-btn" id="itunesCountDec">-</button>
+                            <input type="number" id="itunesCount" min="1" max="50" value="10">
+                            <button type="button" class="stepper-btn" id="itunesCountInc">+</button>
                         </div>
                     </div>
-                </div>
-                <div class="edit-group">
-                    <button type="button" id="customEditBtn" class="gear-btn tooltip-delayed gear-hidden" data-tooltip="Edytuj własną kategorię Custom." aria-label="Edytuj kategorię Custom">
-                        <svg class="pixel-gear-icon" viewBox="0 0 11 11" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
-                            <rect x="4" y="0" width="3" height="2" fill="currentColor"/>
-                            <rect x="4" y="9" width="3" height="2" fill="currentColor"/>
-                            <rect x="0" y="4" width="2" height="3" fill="currentColor"/>
-                            <rect x="9" y="4" width="2" height="3" fill="currentColor"/>
-                            <rect x="1" y="1" width="2" height="2" fill="currentColor"/>
-                            <rect x="8" y="1" width="2" height="2" fill="currentColor"/>
-                            <rect x="1" y="8" width="2" height="2" fill="currentColor"/>
-                            <rect x="8" y="8" width="2" height="2" fill="currentColor"/>
-                            <rect x="2" y="2" width="7" height="2" fill="currentColor"/>
-                            <rect x="2" y="7" width="7" height="2" fill="currentColor"/>
-                            <rect x="2" y="4" width="2" height="3" fill="currentColor"/>
-                            <rect x="7" y="4" width="2" height="3" fill="currentColor"/>
-                        </svg>
-                    </button>
+                    <div class="load-center-col">
+                        <div class="load-btn-wrap">
+                            <button id="itunesLoadBtn">Szukaj i graj</button>
+                            <div id="loadErrorBubble" class="load-error-bubble hidden" role="alert"></div>
+                        </div>
+                        <div class="popularity-wrap" id="popularityWrap">
+                            <span class="count-label pop-label-mobile">Tryb:</span>
+                            <button type="button" id="popularityBtn" class="popularity-btn" aria-haspopup="listbox" aria-expanded="false">
+                                <span id="popularityLabel">Zwykły</span>
+                                <span class="popularity-caret">▾</span>
+                            </button>
+                            <div id="popularityMenu" class="popularity-menu hidden" role="listbox">
+                                <button type="button" class="popularity-opt" data-pop="normik">Normik</button>
+                                <button type="button" class="popularity-opt active" data-pop="zwykly">Zwykły</button>
+                                <button type="button" class="popularity-opt" data-pop="nisza">Nisza</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="edit-group">
+                        <button type="button" id="customEditBtn" class="gear-btn tooltip-delayed gear-hidden" data-tooltip="Edytuj własną kategorię Custom." aria-label="Edytuj kategorię Custom">
+                            <svg class="pixel-gear-icon" viewBox="0 0 11 11" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
+                                <rect x="4" y="0" width="3" height="2" fill="currentColor"/>
+                                <rect x="4" y="9" width="3" height="2" fill="currentColor"/>
+                                <rect x="0" y="4" width="2" height="3" fill="currentColor"/>
+                                <rect x="9" y="4" width="2" height="3" fill="currentColor"/>
+                                <rect x="1" y="1" width="2" height="2" fill="currentColor"/>
+                                <rect x="8" y="1" width="2" height="2" fill="currentColor"/>
+                                <rect x="1" y="8" width="2" height="2" fill="currentColor"/>
+                                <rect x="8" y="8" width="2" height="2" fill="currentColor"/>
+                                <rect x="2" y="2" width="7" height="2" fill="currentColor"/>
+                                <rect x="2" y="7" width="7" height="2" fill="currentColor"/>
+                                <rect x="2" y="4" width="2" height="3" fill="currentColor"/>
+                                <rect x="7" y="4" width="2" height="3" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -146,33 +149,76 @@
             <div class="stats-row">
                 <span>Czas: <span class="stat-value" id="timeDisplay">1</span>s</span>
                 <span>Piosenka: <span class="stat-value" id="trackCounterDisplay">0/0</span></span>
+                <button type="button" id="hideLengthEyeBtn" class="eye-toggle-btn" aria-pressed="false" aria-label="Ukryj lub pokaż długość tytułu">
+                    <svg class="pixel-eye-icon" viewBox="0 0 13 9" width="20" height="14" shape-rendering="crispEdges" aria-hidden="true">
+                        <!-- obrys oka -->
+                        <rect x="4" y="1" width="5" height="1" fill="currentColor"/>
+                        <rect x="2" y="2" width="2" height="1" fill="currentColor"/>
+                        <rect x="9" y="2" width="2" height="1" fill="currentColor"/>
+                        <rect x="1" y="3" width="1" height="1" fill="currentColor"/>
+                        <rect x="11" y="3" width="1" height="1" fill="currentColor"/>
+                        <rect x="0" y="4" width="1" height="1" fill="currentColor"/>
+                        <rect x="12" y="4" width="1" height="1" fill="currentColor"/>
+                        <rect x="1" y="5" width="1" height="1" fill="currentColor"/>
+                        <rect x="11" y="5" width="1" height="1" fill="currentColor"/>
+                        <rect x="2" y="6" width="2" height="1" fill="currentColor"/>
+                        <rect x="9" y="6" width="2" height="1" fill="currentColor"/>
+                        <rect x="4" y="7" width="5" height="1" fill="currentColor"/>
+                        <!-- źrenica -->
+                        <rect x="5" y="3" width="3" height="3" fill="currentColor"/>
+                        <!-- przekreślenie (widoczne gdy długość ukryta) -->
+                        <g class="eye-slash">
+                            <rect x="2" y="0" width="2" height="1" fill="currentColor"/>
+                            <rect x="3" y="1" width="2" height="1" fill="currentColor"/>
+                            <rect x="4" y="2" width="2" height="1" fill="currentColor"/>
+                            <rect x="5" y="3" width="2" height="1" fill="currentColor"/>
+                            <rect x="6" y="4" width="2" height="1" fill="currentColor"/>
+                            <rect x="7" y="5" width="2" height="1" fill="currentColor"/>
+                            <rect x="8" y="6" width="2" height="1" fill="currentColor"/>
+                            <rect x="9" y="7" width="2" height="1" fill="currentColor"/>
+                            <rect x="10" y="8" width="2" height="1" fill="currentColor"/>
+                        </g>
+                    </svg>
+                </button>
             </div>
             <div class="guess-row">
                 <input type="text" id="guessInput" placeholder="Wpisz artystę i/lub tytuł...">
-            </div>
-            <div class="time-progress-wrap">
-                <div class="time-progress-bar">
-                    <div class="time-progress-fill" id="timeProgressFill"></div>
-                    <div class="time-progress-live" id="timeProgressLive"></div>
-                </div>
-                <div class="time-labels">
-                    <span style="left:10%">1s</span>
-                    <span style="left:20%">2s</span>
-                    <span style="left:30%">3s</span>
-                    <span style="left:50%">5s</span>
-                    <span style="left:100%">10s</span>
-                </div>
-            </div>
-            <div class="play-row">
-                <button id="playBtn" class="tooltip-delayed" data-tooltip="Odtwarza aktualny fragment piosenki." disabled aria-label="Graj fragment">
-                    <svg class="pixel-play-icon" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
-                        <rect x="0" y="0" width="2" height="9" fill="currentColor"/>
-                        <rect x="2" y="1" width="2" height="7" fill="currentColor"/>
-                        <rect x="4" y="2" width="2" height="5" fill="currentColor"/>
-                        <rect x="6" y="3" width="2" height="3" fill="currentColor"/>
-                        <rect x="8" y="4" width="1" height="1" fill="currentColor"/>
-                    </svg>
+                <button type="button" id="coverLeverMobile" class="cover-lever-mobile" aria-pressed="false" aria-label="Tryb okładki">
+                    <span class="lever-mount">
+                        <span class="lever-slot"></span>
+                        <span class="lever-arm">
+                            <span class="lever-knob"></span>
+                        </span>
+                    </span>
+                    <span class="lever-led"></span>
                 </button>
+            </div>
+            <div class="player-bar-group">
+                <div class="time-progress-wrap">
+                    <span class="mobile-time-chip">Czas: <span class="stat-value" id="timeDisplayMobile">1</span>s</span>
+                    <div class="time-progress-bar">
+                        <div class="time-progress-fill" id="timeProgressFill"></div>
+                        <div class="time-progress-live" id="timeProgressLive"></div>
+                    </div>
+                    <div class="time-labels">
+                        <span style="left:10%">1s</span>
+                        <span style="left:20%">2s</span>
+                        <span style="left:30%">3s</span>
+                        <span style="left:50%">5s</span>
+                        <span style="left:100%">10s</span>
+                    </div>
+                </div>
+                <div class="play-row">
+                    <button id="playBtn" class="tooltip-delayed" data-tooltip="Odtwarza aktualny fragment piosenki." disabled aria-label="Graj fragment">
+                        <svg class="pixel-play-icon" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                            <rect x="0" y="0" width="2" height="9" fill="currentColor"/>
+                            <rect x="2" y="1" width="2" height="7" fill="currentColor"/>
+                            <rect x="4" y="2" width="2" height="5" fill="currentColor"/>
+                            <rect x="6" y="3" width="2" height="3" fill="currentColor"/>
+                            <rect x="8" y="4" width="1" height="1" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div class="controls-row">
                 <button id="submitGuessBtn" class="tooltip-delayed" data-tooltip="Sprawdza wpisany tytuł lub artystę.">Zgadnij</button>

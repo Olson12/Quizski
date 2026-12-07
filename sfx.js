@@ -293,7 +293,7 @@
             playMarioStart();
             return;
         }
-        if (btn.id === 'coverLever') {
+        if (btn.id === 'coverLever' || btn.id === 'coverLeverMobile') {
             const willBeOn = !btn.classList.contains('active');
             playLever(willBeOn);
             return;
