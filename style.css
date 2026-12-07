@@ -1073,6 +1073,13 @@ input[type="range"]::-moz-range-thumb {
     letter-spacing: .03em;
     color: var(--muted);
 }
+.og-gate-error {
+    font-size: .78rem;
+    min-height: 1rem;
+    text-align: center;
+    letter-spacing: .04em;
+    color: var(--accent2);
+}
 .custom-status.error { color: var(--accent2); }
 .custom-status.ok    { color: var(--accent); }
 

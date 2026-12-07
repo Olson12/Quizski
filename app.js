@@ -39,6 +39,10 @@ const redirectUri = 'https://quizski.pl';
 const scopes = 'streaming user-read-email user-read-private user-modify-playback-state';
 
 const appWrapper          = document.getElementById('app-wrapper');
+const ogGateUI            = document.getElementById('ogGateUI');
+const ogGateInput         = document.getElementById('ogGateInput');
+const ogGateBtn           = document.getElementById('ogGateBtn');
+const ogGateError         = document.getElementById('ogGateError');
 const loginBtn            = document.getElementById('loginBtn');
 const setupUI             = document.getElementById('setupUI');
 const playlistInput       = document.getElementById('playlistInput');
@@ -334,10 +338,8 @@ window.addEventListener('hashchange', () => {
     }
 });
 
-async function init() {
-    if (window.location.hash === '#gra') {
-        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-    }
+async function startOgMode() {
+    if (ogGateUI) ogGateUI.style.display = 'none';
     const code = urlParams.get('code');
     if (code) {
         await fetchSpotifyToken();
@@ -351,6 +353,40 @@ async function init() {
     } else {
         loginBtn.style.display = 'block';
     }
+}
+
+async function init() {
+    if (window.location.hash === '#gra') {
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    }
+    const code = urlParams.get('code');
+    let unlocked = false;
+    try { unlocked = sessionStorage.getItem('qsk_og_unlocked') === '1'; } catch {}
+
+    if (code || unlocked || !ogGateUI) {
+        await startOgMode();
+        return;
+    }
+
+    ogGateUI.style.display = 'flex';
+    setTimeout(() => ogGateInput && ogGateInput.focus(), 50);
+
+    const checkGate = () => {
+        const expected = (ogGateUI.dataset.pass || '').trim().toLowerCase();
+        const entered  = (ogGateInput.value || '').trim().toLowerCase();
+        if (entered === expected) {
+            try { sessionStorage.setItem('qsk_og_unlocked', '1'); } catch {}
+            ogGateError.textContent = '';
+            startOgMode();
+        } else {
+            ogGateError.textContent = 'Nieprawidłowe hasło.';
+            ogGateInput.value = '';
+            ogGateInput.focus();
+        }
+    };
+
+    ogGateBtn.addEventListener('click', checkGate);
+    ogGateInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkGate(); });
 }
 
 init();
